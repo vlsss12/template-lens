@@ -1,0 +1,178 @@
+[
+  {
+    "id": "trace",
+    "name": "Arbitrum Verifier Code Check",
+    "project": "Traceglass",
+    "url": "https://traceglass-one.vercel.app/api/data",
+    "fields": [
+      {
+        "path": "$.networks[0].id",
+        "type": "number"
+      },
+      {
+        "path": "$.networks[0].addr",
+        "type": "string"
+      },
+      {
+        "path": "$.networks[0].block",
+        "type": "number"
+      },
+      {
+        "path": "$.networks[0].time",
+        "type": "number"
+      },
+      {
+        "path": "$.networks[0].contractStatus",
+        "type": "string"
+      },
+      {
+        "path": "$.checked",
+        "type": "number"
+      }
+    ],
+    "sample": {
+      "networks": [
+        {
+          "id": 42161,
+          "addr": "0x982cef8d9f184566c2bec48c4fb9b6e7b0b4a58b",
+          "block": 537170683,
+          "time": 1798382004000,
+          "contractStatus": "Verifier code"
+        }
+      ],
+      "checked": 1798382005502
+    },
+    "observed": 1798382005502
+  },
+  {
+    "id": "sentinel",
+    "name": "Primus SDK Version Snapshot",
+    "project": "Primus Sentinel",
+    "url": "https://primus-sentinel.vercel.app/api/status",
+    "fields": [
+      {
+        "path": "$.time",
+        "type": "number"
+      },
+      {
+        "path": "$.checks[2].name",
+        "type": "string"
+      },
+      {
+        "path": "$.checks[2].version",
+        "type": "string"
+      },
+      {
+        "path": "$.checks[3].name",
+        "type": "string"
+      },
+      {
+        "path": "$.checks[3].version",
+        "type": "string"
+      }
+    ],
+    "sample": {
+      "time": 1798382010051,
+      "checks": [
+        null,
+        null,
+        {
+          "name": "Primus JS SDK",
+          "version": "0.3.16"
+        },
+        {
+          "name": "Primus Core SDK",
+          "version": "0.3.9"
+        }
+      ]
+    },
+    "observed": 1798382010051
+  },
+  {
+    "id": "base",
+    "name": "Base Attestor Selection Sample",
+    "project": "Developer Console",
+    "url": "https://primus-developer-console.vercel.app/api/network?key=6000",
+    "fields": [
+      {
+        "path": "$.registry",
+        "type": "string"
+      },
+      {
+        "path": "$.to",
+        "type": "number"
+      },
+      {
+        "path": "$.at",
+        "type": "number"
+      },
+      {
+        "path": "$.observed",
+        "type": "number"
+      },
+      {
+        "path": "$.selection",
+        "type": "string"
+      }
+    ],
+    "sample": {
+      "registry": "0x9C1bb8197720d08dA6B9dab5704a406a24C97642",
+      "to": 75958156,
+      "at": 1798382006,
+      "observed": 1798382006765,
+      "selection": "Available"
+    },
+    "observed": 1798382006765
+  },
+  {
+    "id": "quote",
+    "name": "APLD Reference Quote Snapshot",
+    "project": "ProofRoute",
+    "url": "https://proofroute-mu.vercel.app/api/apld-reference",
+    "fields": [
+      {
+        "path": "$.currency",
+        "type": "string"
+      },
+      {
+        "path": "$.bid",
+        "type": "number"
+      },
+      {
+        "path": "$.ask",
+        "type": "number"
+      },
+      {
+        "path": "$.multiplier",
+        "type": "number"
+      },
+      {
+        "path": "$.generatedAt",
+        "type": "string"
+      },
+      {
+        "path": "$.stale",
+        "type": "boolean"
+      },
+      {
+        "path": "$.halted",
+        "type": "boolean"
+      },
+      {
+        "path": "$.primus",
+        "type": "string"
+      }
+    ],
+    "sample": {
+      "currency": "USD",
+      "bid": 11.7,
+      "ask": 11.75,
+      "multiplier": 1,
+      "generatedAt": "2026-12-27T14:33:23.987Z",
+      "stale": false,
+      "halted": false,
+      "primus": "pending"
+    },
+    "observed": 1798382003987
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "source": "trace",
+    "paths": [
+      "$.networks[0].id",
+      "$.networks[0].addr",
+      "$.networks[0].block",
+      "$.networks[0].time",
+      "$.networks[0].contractStatus",
+      "$.checked"
+    ]
+  },
+  {
+    "source": "sentinel",
+    "paths": [
+      "$.time",
+      "$.checks[2].name",
+      "$.checks[2].version",
+      "$.checks[3].name",
+      "$.checks[3].version"
+    ]
+  },
+  {
+    "source": "base",
+    "paths": [
+      "$.registry",
+      "$.to",
+      "$.at",
+      "$.observed",
+      "$.selection"
+    ]
+  },
+  {
+    "source": "quote",
+    "paths": [
+      "$.currency",
+      "$.bid",
+      "$.ask",
+      "$.multiplier",
+      "$.generatedAt",
+      "$.stale",
+      "$.halted",
+      "$.primus"
+    ]
+  },
+  {
+    "source": "release",
+    "paths": [
+      "$.product",
+      "$.version",
+      "$.format",
+      "$.mode",
+      "$.author"
+    ]
+  }
+]

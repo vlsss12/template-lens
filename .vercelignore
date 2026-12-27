@@ -1,0 +1,11 @@
+.git/
+.env*
+node_modules
+artifacts/
+scripts/
+tests/
+README.md
+*.log
+.DS_Store
+
+docs/

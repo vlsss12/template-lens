@@ -1,0 +1,99 @@
+{
+  "dataPageTemplate": {
+    "baseUrl": "https://template-lens.vercel.app/"
+  },
+  "dataSourceTemplate": [
+    {
+      "requestTemplate": {
+        "host": "template-lens.vercel.app",
+        "targetUrlExpression": "^https://template-lens\\.vercel\\.app/manifest\\.json$",
+        "targetUrlType": "REGX",
+        "ext": {},
+        "dynamicParamters": [],
+        "method": "GET"
+      },
+      "responseTemplate": [
+        {
+          "resolver": {
+            "type": "JSON_PATH",
+            "expression": "$.product"
+          },
+          "valueType": "FIXED_VALUE",
+          "fieldType": "FIELD_REVEAL",
+          "feilds": [
+            {
+              "fieldName": "product",
+              "showName": "Product",
+              "key": "product",
+              "DataType": "string"
+            }
+          ]
+        },
+        {
+          "resolver": {
+            "type": "JSON_PATH",
+            "expression": "$.version"
+          },
+          "valueType": "FIXED_VALUE",
+          "fieldType": "FIELD_REVEAL",
+          "feilds": [
+            {
+              "fieldName": "version",
+              "showName": "Version",
+              "key": "version",
+              "DataType": "string"
+            }
+          ]
+        },
+        {
+          "resolver": {
+            "type": "JSON_PATH",
+            "expression": "$.format"
+          },
+          "valueType": "FIXED_VALUE",
+          "fieldType": "FIELD_REVEAL",
+          "feilds": [
+            {
+              "fieldName": "format",
+              "showName": "Format",
+              "key": "format",
+              "DataType": "string"
+            }
+          ]
+        },
+        {
+          "resolver": {
+            "type": "JSON_PATH",
+            "expression": "$.mode"
+          },
+          "valueType": "FIXED_VALUE",
+          "fieldType": "FIELD_REVEAL",
+          "feilds": [
+            {
+              "fieldName": "mode",
+              "showName": "Mode",
+              "key": "mode",
+              "DataType": "string"
+            }
+          ]
+        },
+        {
+          "resolver": {
+            "type": "JSON_PATH",
+            "expression": "$.author"
+          },
+          "valueType": "FIXED_VALUE",
+          "fieldType": "FIELD_REVEAL",
+          "feilds": [
+            {
+              "fieldName": "author",
+              "showName": "Author",
+              "key": "author",
+              "DataType": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

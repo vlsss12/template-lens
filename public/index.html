@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Template Lens · Primus template inspector</title>
+<meta name="description" content="Inspect JSON responses against Primus template fields. Simulate drift, check types and export a repair report. An independent developer tool by VLS.">
+<meta name="theme-color" content="#f7f8f9">
+<link rel="icon" href="/assets/mark.svg"><link rel="stylesheet" href="/site.css">
+<link rel="preload" as="font" href="/assets/geist.woff2" type="font/woff2" crossorigin>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="/"><img width="32" height="32" src="/assets/mark.svg" alt="">Template Lens</a>
+<nav aria-label="Main"><a href="#inspector" class="active">Inspector</a><button data-open="guide">How it works</button><button data-open="record">Build record</button></nav>
+<div class="actions"><a class="git" href="https://github.com/vlsss12/template-lens" aria-label="View source on GitHub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.4.5 0 5.9 0 12.5c0 5.3 3.43 9.8 8.21 11.38.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.41-4.04-1.41-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.92 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.78.84 1.24 1.91 1.24 3.22 0 4.6-2.8 5.61-5.48 5.91.43.37.82 1.11.82 2.24v3.27c0 .32.21.7.83.58A12 12 0 0 0 24 12.5C24 5.9 18.6.5 12 .5Z"/></svg></a>
+<a href="https://dev.primuslabs.xyz/" target="_blank" rel="noopener" class="btn dark">Primus Dev Hub <i data-icon="arrow-up-right"></i></a></div>
+</div></header>
+<main id="inspector">
+<section class="hero wrap"><div class="headline"><div class="eyebrow"><span></span> COMMUNITY TOOL FOR PRIMUS</div>
+<h1>Template inspector<span>.</span></h1><p>Catch broken JSON paths before they break your attestations.</p></div>
+<canvas id="mesh" aria-hidden="true"></canvas></section>
+<div class="wrap desk">
+<section class="toolbar" aria-label="Check setup">
+<div class="pick"><label for="source">Template</label><div class="choose"><i data-icon="layers"></i><select id="source" disabled><option>Loading templates…</option></select><i data-icon="chevron-down"></i></div></div>
+<div class="mode"><span class="label">Response</span><div class="segments" role="group" aria-label="Response mode">
+<button data-mode="live" aria-pressed="true"><i data-icon="activity"></i>Live</button><button data-mode="demo" aria-pressed="false"><i data-icon="flask-conical"></i>Simulate drift</button><button data-mode="local" aria-pressed="false"><i data-icon="braces"></i>Custom JSON</button></div></div>
+<button id="run" class="btn primary" disabled><i data-icon="refresh-cw"></i><span>Run check</span></button>
+</section>
+<div class="where"><span id="sourceMeta"></span><span id="readTime"></span></div>
+<div id="notice" role="status" hidden></div>
+<section class="summary" aria-label="Schema comparison" aria-live="polite"><div id="status"><span class="spinner"></span> Loading mappings…</div><div id="metrics"></div></section>
+<section class="details" aria-label="Inspection results">
+<div class="panel mappings"><div class="panelHead"><h2><i data-icon="list-filter"></i>Field mappings</h2><button id="export" class="btn subtle" disabled><i data-icon="file-down"></i>Export report</button></div>
+<div class="colNames"><span>JSON PATH</span><span>EXPECTED</span><span>STATUS</span><span></span></div>
+<div id="fields"></div><div class="hint"><i data-icon="info"></i><span>Choose a field to inspect its value and see suggested fixes.</span></div>
+</div>
+<div class="panel response"><div class="panelHead"><h2><i data-icon="braces"></i>Response preview</h2><button class="iconbtn" title="Copy displayed JSON" aria-label="Copy displayed JSON" id="copy" disabled><i data-icon="copy"></i></button></div>
+<div class="codearea" tabindex="0" aria-label="Formatted JSON excerpt"><pre id="code"></pre></div>
+<div id="explain"></div></div>
+</section>
+<div class="disclaimer"><span><i data-icon="shield"></i>Checks field structure only. No attestation is issued.</span><button data-open="guide">Understand results <i data-icon="arrow-right"></i></button></div>
+</div></main>
+<footer><div class="wrap"><span><img src="/assets/mark.svg" alt="" width="19" height="19">Built by <a href="https://github.com/vlsss12">VLS</a> for the Primus ecosystem</span><div><button data-open="record">Build record</button><a target="_blank" rel="noopener" href="https://docs.primuslabs.xyz/build/developer-hub/">Primus docs <i data-icon="arrow-up-right"></i></a><span id="release"></span></div></div></footer>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="modal"><button class="iconbtn close" aria-label="Close"><i data-icon="x"></i></button><div class="eyebrow">FIELD GUIDE</div><h2 id="guideTitle">How it works</h2>
+<h3>01 &nbsp; Pick a response</h3><p>Live reads an allowlisted public endpoint. The server returns selected fields only and may cache the result for 30 seconds. A saved sample is always dated. Simulate drift changes a saved response locally so you can try a failure without touching production.</p>
+<h3>02 &nbsp; Check the structure</h3><p>Each resolver uses a fixed JSON path and an expected type. A match means both agree. A missing value, a changed type or a possible move needs review. A null value counts as a type change for scalar mappings.</p>
+<h3>03 &nbsp; Review, then repair</h3><p>Click a row to locate its value. A suggested move requires a single unclaimed key with the same name and type in the supplied data. Confirm its meaning in the source before editing a template. The live projection cannot discover arbitrary new keys. Use Custom JSON to compare a full public sample.</p>
+<h3>What this check leaves open</h3><p>A matching schema cannot establish data accuracy, service availability, proof validity or marketplace approval. This site never signs requests, connects a wallet or issues attestations. Exported reports contain field paths and types but omit response values.</p></div></dialog>
+<dialog id="record" aria-labelledby="recordTitle"><div class="modal"><button class="iconbtn close" aria-label="Close"><i data-icon="x"></i></button><div class="eyebrow">ENGINEERING RECORD</div><h2 id="recordTitle">How it was built</h2>
+<p>Template Lens is an independent community tool by VLS. The Primus tools ran during development. The public inspector runs without account credentials.</p>
+<h3>01 &nbsp; Public source samples</h3><p>Four VLS projects supply public JSON. We kept only the selected fields and preserved their original array positions. View the <a href="/catalog.json" target="_blank" rel="noopener">sample catalog ↗</a>.</p>
+<h3>02 &nbsp; Primus Web Template Capture</h3><p>We gave the official Skill each field name and a sample value. It ranked possible paths and generated resolver drafts. All 24 selected paths matched the four template definitions we inspected in Dev Hub. The same process produced five paths for this site’s release manifest.</p>
+<div class="linkrow"><a href="/paths.json" target="_blank" rel="noopener">Resolver paths ↗</a><a href="/release-mapping.json" target="_blank" rel="noopener">Release mapping ↗</a><a href="https://github.com/primus-labs/skills/tree/a954af9b7975f85cf420c627202b07cd533029ca/web-template-capture" target="_blank" rel="noopener">Skill source ↗</a><a href="https://github.com/vlsss12/template-lens/blob/main/scripts/provenance.mjs" target="_blank" rel="noopener">Reproduce paths ↗</a></div>
+<h3>03 &nbsp; Primus Dev Hub MCP</h3><p id="mcpNote">The official MCP server connected and listed three tools. The private draft request returned an error, so we could not confirm a saved template or read it back.</p>
+<p>Dev Hub’s web editor loaded the five public fields from the deployed manifest. You can inspect the mapping below. We did not run a proof or submit a template to the marketplace.</p>
+<div class="linkrow"><a href="https://github.com/primus-labs/mcps" target="_blank" rel="noopener">MCP guide ↗</a><a href="/manifest.json" target="_blank" rel="noopener">Release manifest ↗</a><a href="https://github.com/vlsss12/template-lens" target="_blank" rel="noopener">Source code ↗</a></div>
+</div></dialog>
+<dialog id="local" aria-labelledby="localTitle"><form class="modal" id="jsonForm"><button class="iconbtn close" aria-label="Close" type="button"><i data-icon="x"></i></button><div class="eyebrow">LOCAL WORKSPACE</div><h2 id="localTitle">Compare custom JSON</h2>
+<p>Use redacted examples only. Your JSON stays in this tab. Keep keys, tokens and personal details out of the sample.</p>
+<label for="baseline">Expected response</label><textarea spellcheck="false" id="baseline" maxlength="65000" required></textarea>
+<label for="incoming">New response</label><textarea id="incoming" maxlength="65000" required spellcheck="false"></textarea>
+<p id="issue" role="alert"></p><div class="buttons"><button class="btn subtle" type="button" id="reset">Load example</button><button class="btn primary" type="submit">Compare JSON <i data-icon="arrow-right"></i></button></div></form></dialog>
+<div id="toast" role="status"></div>
+</body></html>
