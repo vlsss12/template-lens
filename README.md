@@ -1,6 +1,6 @@
 # Template Lens
 
-**Find the field that changed before requesting a Primus attestation.**
+**Inspect Primus template mappings and check existing attestation signatures locally.**
 
 [Open the inspector](https://template-lens.vercel.app/) · [How it was built](https://template-lens.vercel.app/#build-record) · [View on mobile](docs/mobile.png) · [Primus Developer Hub](https://dev.primuslabs.xyz/)
 
@@ -12,8 +12,25 @@ A template expects a value at a particular JSON path. An API update can move tha
 
 1. Select **Simulate drift**. The inspector changes a saved sample in memory. Select the purple row to see a possible replacement path.
 2. Select **Live** to inspect the current public response for one of the four mappings below. A failed read offers a dated sample instead of inferring a result.
-3. Choose **Custom JSON** to compare two objects locally. Try changing a numeric value from `42` to `"42"`. The path stays the same and the status becomes **Changed**.
+3. Choose **My template** to compare two objects locally. Try changing a numeric value from `42` to `"42"`. The path stays the same and the status becomes **Changed**.
 4. **Export report** includes paths, expected and observed types, possible moves, mode and timestamps. Values are omitted. Review field names before sharing. The separate **Copy** control copies the displayed JSON including values.
+
+## A Primus workflow in one browser tab
+
+**Bring a mapping.** In **My template → Primus mapping**, open [the sample mapping](public/release-mapping.json) and [its matching response](public/manifest.json). Only resolver paths and expected types are read from the mapping. The browser never runs imported requests. The parser supports a single endpoint, structured or serialized `dataSourceTemplate`, fixed revealed `JSON_PATH` fields, and the SDK ecosystem’s `feilds` spelling.
+
+**Preview a fix.** Choose **Review fixes** on a changed response. Try a suggested path or enter a replacement. The preview recomputes the match count and rejects missing paths, type conflicts and collisions. Download a change plan for review. No edit is sent to Dev Hub. **Team report** exports Markdown for a technical handoff. It labels simulated and saved inputs.
+
+**Check a proof.** Open **Check proof** with an existing public Primus attestation. Template Lens calls [PrimusZKTLS.verifyAttestation](https://docs.primuslabs.xyz/enterprise/zk-tls-sdk/test/) from the [official JavaScript SDK](https://github.com/primus-labs/zktls-js-sdk) v0.3.16 in a temporary browser worker. No SDK initialization, signature request, wallet or application secret is needed for this check.
+
+| Result | What was checked |
+| --- | --- |
+| Structure | Exact path and scalar type in the supplied response |
+| Signature | The official SDK’s production signer check for one original signature |
+| Public mapping | Exact GET URL and resolver path set after a signature match |
+| My template | Resolver path set only. Imported request URLs are ignored |
+
+An application must still check recipient, timestamp, values, conditions, source intent and replay policy. A matching path set does not bind a template ID or establish the meaning of the data. Unsupported envelopes are rejected. The checker does not issue attestations or perform on-chain verification.
 
 ## Public mappings
 
@@ -38,7 +55,7 @@ We compared the 24 paths displayed in the four Dev Hub definitions with the reso
 
 ## Interpretation and limits
 
-A match means the selected path exists and the JSON type agrees. A null where a scalar was expected is a type change. A possible move requires a unique missing origin and a single unclaimed field with the same final key and type. Review record identity and meaning before changing a resolver. A live projection can hide new keys. Use a sanitized full response in **Custom JSON** to investigate them.
+A match means the selected path exists and the JSON type agrees. A null where a scalar was expected is a type change. A possible move requires a unique missing origin and a single unclaimed field with the same final key and type. Review record identity and meaning before changing a resolver. A live projection can hide new keys. Use a sanitized full response in **My template** to investigate them.
 
 The checker supports simple property names and fixed array indexes. Custom samples accept up to 65,000 characters each, 16 levels and 3,000 nodes. A baseline can contain 1–100 non-null scalar fields. Structural checks cannot establish ownership, data accuracy, current attestor availability or proof validity.
 
@@ -46,11 +63,11 @@ The checker supports simple property names and fixed array indexes. Custom sampl
 
 - [Browser](public/app.js) runs the [comparison engine](public/engine.js) locally. Custom input stays in the tab. Use sanitized examples and keep credentials out of the editor.
 - [Read-only API](api/sample.js) accepts one of four source identifiers. It rejects redirects, enforces an eight-second timeout and caps upstream bodies at 2 MB. Vercel may cache successful responses for 30 seconds.
-- The app uses no wallet, account secret, remote MCP URL or database. The local reproduction step also works without Dev Hub credentials.
+- The public app uses no wallet, account secret, remote MCP URL or database. The [verification worker](sdk/worker.js) returns a status and aggregate checks. The proof is cleared on close. The local reproduction step also works without Dev Hub credentials.
 
 ## Development
 
-Use Node.js 22 or later. The runtime has no npm dependencies.
+Use Node.js 22 or later. The build bundles the pinned SDK from npm into a same-origin worker. Vercel rebuilds it from the lockfile. The generated bundle is excluded from Git.
 
 ```sh
 npm ci
@@ -70,6 +87,10 @@ node scripts/smoke.mjs https://template-lens.vercel.app
 The UI tests intercept requests with fixtures on localhost at 320, 390, 920 and 1440 pixels. The smoke check compares deployed assets with the checkout and reads all four public projections. It exits nonzero on schema drift or a failed read.
 
 For optional reproduction, install the pinned Skill above under `$CODEX_HOME/skills/web-template-capture` (default `~/.codex/skills/web-template-capture`) with its dependencies. Run `npm run provenance` to compare generated paths and the manifest mapping with the checked-in files. It creates temporary local files and makes no account calls.
+
+## Release checks
+
+For v1.1.0, 24 automated tests passed. Chromium checks covered four viewport widths, file import, local comparisons, plan downloads, report redaction, and SDK rejection and signature mismatch paths using synthetic inputs. The positive decision branch uses a simulated verifier in unit tests. A successful live attestation has not been demonstrated. The public endpoint checks are point-in-time observations.
 
 ## Credits
 

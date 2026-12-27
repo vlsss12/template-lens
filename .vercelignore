@@ -9,3 +9,5 @@ README.md
 .DS_Store
 
 docs/
+
+public/assets/primus-worker.js

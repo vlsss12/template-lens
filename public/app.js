@@ -1,4 +1,6 @@
-import { compare, define, sourceNote, simulate } from './engine.js'
+import { addSources, useComparison } from './proof.js'
+import { inspectPair, actionFor, repairPlan, issueMarkdown, parseInput } from './workspace.js'
+import { compare, sourceNote, simulate } from './engine.js'
 import { draw } from './mesh.js'
 const $ = (q) => document.querySelector(q)
 const all = (q) => document.querySelectorAll(q)
@@ -193,8 +195,14 @@ function focusRow(row, b) {
 function show(data, time, warning = '') {
   const fields = mode === 'local' ? custom.fields : entry.fields
   const { rows, counts } = compare(fields, data)
-  shown = { rows, counts, data, time }
+  shown = { rows, counts, data, time, hasWarning: Boolean(warning) }
   const issues = rows.length - counts.matched
+  $('#reviewTools').hidden = false
+  $('#repair').hidden = !issues
+  $('#checkTitle').textContent = issues ? 'Review the changes' : 'Share this check'
+  $('#checkAdvice').textContent = issues
+    ? 'Test replacement paths before editing a template.'
+    : 'Download a Markdown summary without response values.'
   const message = node('div')
   message.append(
     node(
@@ -256,6 +264,18 @@ function show(data, time, warning = '') {
 }
 function prepare() {
   shown = null
+  useComparison(mode === 'local' ? custom.fields : null)
+  $('#reviewTools').hidden = true
+  sel.querySelector('[value="local"]')?.remove()
+  if (mode === 'local') {
+    const o = new Option(
+      custom.format === 'mapping' ? 'Your Primus mapping' : 'Your JSON comparison',
+      'local',
+    )
+    o.disabled = true
+    sel.add(o)
+    sel.value = 'local'
+  } else if (entry) sel.value = entry.id
   results.replaceChildren(icon('refresh-cw'), ' Reading response…')
   metrics.replaceChildren()
   box.replaceChildren(node('p', 'empty', 'Checking paths and expected value types…'))
@@ -286,7 +306,7 @@ function prepare() {
           : 'Run simulation'
 }
 async function start(next) {
-  if (!entry) return
+  if (!entry && next !== 'local') return
   generation++
   const gen = generation
   abort?.abort()
@@ -344,43 +364,99 @@ async function start(next) {
     if (gen === generation) run.disabled = false
   }
 }
-const demoPair = () => {
-  $('#baseline').value = JSON.stringify(
-    { account: { plan: 'Core', limit: 100, active: true } },
-    null,
-    2,
-  )
+let inputFormat = 'pair',
+  exampleBaseline = ''
+const example = () => {
+  const baseline = { account: { plan: 'Core', limit: 100, active: true } }
+  const mapping = {
+    dataSourceTemplate: [
+      {
+        responseTemplate: ['plan', 'limit', 'active'].map((key) => ({
+          resolver: { type: 'JSON_PATH', expression: '$.account.' + key },
+          fieldType: 'FIELD_REVEAL',
+          valueType: 'FIXED_VALUE',
+          feilds: [{ key, DataType: typeof baseline.account[key] }],
+        })),
+      },
+    ],
+  }
+  $('#baseline').value = JSON.stringify(inputFormat === 'pair' ? baseline : mapping, null, 2)
+  exampleBaseline = $('#baseline').value
   $('#incoming').value = JSON.stringify(
     { account: { limit: '100' }, subscription: { plan: 'Core' } },
     null,
     2,
   )
+  $('#issue').textContent = ''
 }
-$('#reset').onclick = demoPair
+function setFormat(next) {
+  const replaceExample = exampleBaseline && $('#baseline').value === exampleBaseline
+  inputFormat = next
+  if (replaceExample) {
+    const current = $('#incoming').value
+    example()
+    $('#incoming').value = current
+  }
+  const pair = next === 'pair'
+  $('#pairMode').setAttribute('aria-pressed', String(pair))
+  $('#mappingMode').setAttribute('aria-pressed', String(!pair))
+  $('#firstLabel').textContent = pair ? 'Expected response' : 'Primus mapping'
+  $('#baseline').placeholder = pair
+    ? 'Paste expected JSON or open a file'
+    : 'Paste a single endpoint mapping or open a file'
+  $('#formatHelp').textContent = pair
+    ? 'Compare an earlier response with a new sample.'
+    : 'Use one JSON endpoint with fixed, revealed fields. Request URLs are ignored.'
+  $('#issue').textContent = ''
+}
+setFormat('pair')
+$('#pairMode').onclick = () => setFormat('pair')
+$('#mappingMode').onclick = () => setFormat('mapping')
+$('#reset').onclick = example
+$('#clearInputs').onclick = () => {
+  $('#baseline').value = $('#incoming').value = $('#issue').textContent = ''
+  $('#filePicker').value = ''
+  exampleBaseline = ''
+  $('#baseline').focus()
+}
+const picker = $('#filePicker')
+all('[data-file]').forEach(
+  (btn) =>
+    (btn.onclick = () => {
+      picker.dataset.target = btn.dataset.file
+      picker.value = ''
+      picker.click()
+    }),
+)
+picker.onchange = async () => {
+  const file = picker.files[0]
+  if (!file) return
+  const field = $('#' + picker.dataset.target)
+  try {
+    if (file.size > 260000) throw Error('Choose a smaller JSON file.')
+    const source = await file.text()
+    if (!$('#local').open || picker.files[0] !== file) return
+    parseInput(source)
+    field.value = source
+    field.focus()
+    $('#issue').textContent = ''
+  } catch (e) {
+    $('#issue').textContent = e.message
+  }
+}
 function edit() {
-  if (!$('#baseline').value && !$('#incoming').value) demoPair()
+  if (!$('#baseline').value && !$('#incoming').value) example()
   $('#issue').textContent = ''
   open('local')
 }
 $('#jsonForm').onsubmit = (e) => {
   e.preventDefault()
   try {
-    const toObj = (s) => {
-      if (s.length > 65000) throw Error('Maximum 65,000 characters per response.')
-      try {
-        return JSON.parse(s)
-      } catch {
-        throw Error('Enter valid JSON in both inputs.')
-      }
-    }
-    const fields = define(toObj($('#baseline').value)),
-      data = toObj($('#incoming').value)
-    compare(fields, data)
-    custom = { fields, data }
+    custom = inspectPair($('#baseline').value, $('#incoming').value, inputFormat)
     $('#local').close()
     start('local')
-  } catch (error) {
-    $('#issue').textContent = error.message
+  } catch (e) {
+    $('#issue').textContent = e.message
   }
 }
 all('[data-mode]').forEach(
@@ -389,13 +465,19 @@ all('[data-mode]').forEach(
 $('#copy').onclick = () => {
   if (shown) copy(JSON.stringify(shown.data, null, 2))
 }
-$('#export').onclick = () => {
+function makeReport() {
   if (!shown) return
-  const report = {
+  return {
+    hasWarning: shown.hasWarning,
     format: 'template-lens/v1',
     source: mode === 'local' ? 'Local JSON' : entry.url,
     mode,
-    subject: mode === 'local' ? 'Custom comparison' : entry.name,
+    subject:
+      mode === 'local'
+        ? custom.format === 'mapping'
+          ? 'Primus mapping'
+          : 'Custom comparison'
+        : entry.name,
     observedAt: new Date(shown.time).toISOString(),
     exportedAt: new Date().toISOString(),
     scope: 'Structure only. No proof issued.',
@@ -409,14 +491,123 @@ $('#export').onclick = () => {
       ambiguous,
     })),
   }
+}
+function saveFile(title, content, type = 'application/json') {
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
+    new Blob([typeof content === 'string' ? content : JSON.stringify(content, null, 2)], { type }),
   )
   const a = node('a')
-  a.download = 'template-lens-' + (mode === 'local' ? 'custom' : entry.id) + '-' + mode + '.json'
+  a.download = 'template-lens-' + (mode === 'local' ? 'custom' : entry.id) + '-' + mode + title
   a.href = url
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 30000)
+}
+$('#export').onclick = () => {
+  if (shown) saveFile('.json', makeReport())
+}
+$('#issueDownload').onclick = () => {
+  if (shown) saveFile('-review.md', issueMarkdown(makeReport()), 'text/markdown;charset=utf-8')
+}
+$('#repair').onclick = () => {
+  if (!shown) return
+  const inputs = new Map(),
+    list = $('#fixList'),
+    download = $('#planDownload'),
+    error = $('#fixError'),
+    score = $('#comparison')
+  const report = makeReport(),
+    before = shown.counts.matched,
+    total = shown.rows.length
+  let plan
+  $('#fixScope').textContent =
+    report.subject +
+    ' · ' +
+    {
+      live: 'Public response',
+      saved: 'Saved sample',
+      demo: 'Simulation only',
+      local: 'Local comparison',
+    }[mode]
+  function recalc() {
+    try {
+      plan = repairPlan(
+        shown.rows,
+        shown.data,
+        new Map([...inputs].map(([key, el]) => [key, el.value])),
+      )
+      score.textContent =
+        before +
+        ' of ' +
+        total +
+        ' matching → ' +
+        plan.counts.matched +
+        ' of ' +
+        total +
+        ' after edits · ' +
+        plan.unresolved.length +
+        ' unresolved'
+      score.classList.toggle('ready', plan.unresolved.length === 0)
+      error.textContent = ''
+      download.disabled = plan.changes.length === 0
+    } catch (e) {
+      plan = null
+      score.textContent = 'Preview paused · Check your edits'
+      score.classList.remove('ready')
+      error.textContent = e.message
+      download.disabled = true
+    }
+  }
+  list.replaceChildren()
+  for (const row of shown.rows) {
+    if (row.status === 'matched') continue
+    const section = node('section', 'fixRow'),
+      input = node('input')
+    input.type = 'text'
+    input.placeholder = 'Keep current path'
+    input.autocomplete = 'off'
+    input.spellcheck = false
+    input.maxLength = 240
+    input.setAttribute('aria-label', 'Replacement for ' + row.path)
+    input.oninput = recalc
+    section.append(node('code', '', row.path), node('p', '', actionFor(row)))
+    if (row.candidate) {
+      const choose = node('button', 'pickFix', 'Use suggested path')
+      choose.onclick = () => {
+        input.value = row.candidate
+        recalc()
+        input.focus()
+      }
+      section.append(choose)
+    }
+    inputs.set(row.path, input)
+    section.append(input)
+    list.append(section)
+  }
+  $('#resetFixes').onclick = () => {
+    for (const field of inputs.values()) field.value = ''
+    recalc()
+  }
+  download.onclick = () => {
+    if (!plan || !plan.changes.length) return
+    saveFile('-plan.json', {
+      format: 'template-lens/plan-v1',
+      scope: 'Local suggestions only. Review field meaning in the source.',
+      mode: report.mode,
+      subject: report.subject,
+      observedAt: report.observedAt,
+      before: report.counts,
+      after: plan.counts,
+      changes: plan.changes,
+      unresolved: plan.unresolved,
+    })
+  }
+  recalc()
+  open('fixes')
+  $('#fixes').scrollTop = 0
+}
+$('#fixes').onclose = () => {
+  $('#fixList').replaceChildren()
+  $('#resetFixes').onclick = $('#planDownload').onclick = null
 }
 sel.onchange = () => {
   entry = catalog[sel.selectedIndex]
@@ -429,6 +620,7 @@ fetch('/manifest.json')
   .catch(() => {})
 try {
   catalog = await (await fetch('/catalog.json')).json()
+  addSources(catalog)
   sel.replaceChildren(...catalog.map((c) => new Option(c.name, c.id)))
   sel.disabled = false
   entry = catalog[0]

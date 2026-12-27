@@ -14,6 +14,17 @@ try {
   ]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
     const errors = []
+    const transmitted = []
+    page.on('request', (r) => {
+      const u = new URL(r.url())
+      if (u.protocol === 'blob:') return
+      if (
+        r.method() !== 'GET' ||
+        u.origin !== 'http://127.0.0.1:4173' ||
+        (u.search && !/^\?source=(trace|base|sentinel|quote)$/.test(u.search))
+      )
+        transmitted.push(r.method())
+    })
     page.on('pageerror', (err) => errors.push(err.message))
     page.setDefaultTimeout(5500)
     await page.route('**/*', async (route) => {
@@ -65,6 +76,76 @@ try {
     await page.click('#export')
     const report = await readFile(await (await dl).path(), 'utf8')
     assert(!report.includes('test-value-only') && !report.includes('Tribe'))
+    await page.click('#repair')
+    assert(await page.locator('#planDownload').isDisabled())
+    await page.click('.pickFix')
+    assert.match(await page.locator('#comparison').innerText(), /1 of 3 after edits/)
+    const planPromise = page.waitForEvent('download')
+    await page.click('#planDownload')
+    const plan = JSON.parse(await readFile(await (await planPromise).path(), 'utf8'))
+    assert.equal(plan.changes[0].to, '$.subscription.plan')
+    assert(!JSON.stringify(plan).includes('Tribe'))
+    await page.fill('#fixList input:first-of-type >> nth=0', '$.bad')
+    assert(await page.locator('#planDownload').isDisabled())
+    await page.keyboard.press('Escape')
+    const reportMD = page.waitForEvent('download')
+    await page.click('#issueDownload')
+    const md = await readFile(await (await reportMD).path(), 'utf8')
+    assert(
+      !md.includes('test-value-only') && !md.includes('Tribe') && md.includes('$.account.plan'),
+    )
+    await page.click('[data-mode=local]')
+    await page.click('#mappingMode')
+    await page.click('#clearInputs')
+    for (const [id, path] of [
+      ['baseline', 'public/release-mapping.json'],
+      ['incoming', 'public/manifest.json'],
+    ]) {
+      const chooser = page.waitForEvent('filechooser')
+      await page.click('[data-file=' + id + ']')
+      await (await chooser).setFiles(path)
+      await page.waitForFunction((id) => !!document.getElementById(id).value, id)
+    }
+    await page.click('#jsonForm [type=submit]')
+    assert.equal(await page.locator('.row.matched').count(), 5)
+    assert(await page.locator('#repair').isHidden())
+    await page.click('#openProof')
+    assert.equal(await page.locator('#expectedSource option[value=local]').count(), 1)
+    await page.selectOption('#expectedSource', 'release')
+    await page.fill('#proofInput', '{}')
+    await page.click('#proofSubmit')
+    await page.waitForFunction(
+      () => document.querySelector('#proofResult').dataset.state !== 'reading',
+    )
+    assert.equal(await page.locator('#proofResult').getAttribute('data-state'), 'malformed')
+    const fake = {
+      recipient: '0x' + '1'.repeat(40),
+      request: { url: 'https://example.org/test', method: 'GET', body: '', header: '' },
+      data: '{}',
+      timestamp: 1700000000000,
+      additionParams: '',
+      attConditions: '',
+      reponseResolve: [{ keyName: 'field', parseType: 'json', parsePath: '$.field' }],
+      signatures: ['0x' + '1'.repeat(128) + '1b'],
+      attestors: [],
+    }
+    await page.fill('#proofInput', JSON.stringify(fake))
+    await page.click('#proofSubmit')
+    await page.waitForFunction(
+      () => document.querySelector('#proofResult').dataset.state !== 'reading',
+    )
+    assert.equal(await page.locator('#proofResult').getAttribute('data-state'), 'rejected')
+    fake.signatures = ['0x' + '1'.padStart(64, '0').repeat(2) + '1b']
+    await page.fill('#proofInput', JSON.stringify(fake))
+    await page.click('#proofSubmit')
+    await page.waitForFunction(
+      () => document.querySelector('#proofResult').dataset.state !== 'reading',
+    )
+    assert.equal(await page.locator('#proofResult').getAttribute('data-state'), 'mismatch')
+    assert(await page.locator('#proof').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.getElementById('proofInput').value)
+    console.log(name, 'file import, team report, repair plan and SDK negative checks passed')
     await page.click('nav [data-open=record]')
     assert(await page.locator('#record').isVisible())
     await page.keyboard.press('Escape')
@@ -77,6 +158,7 @@ try {
     await page.keyboard.press('Escape')
     await page.waitForFunction(() => !location.hash)
     assert.deepEqual(errors, [])
+    assert.deepEqual(transmitted, [])
     console.log(
       name,
       'fit, four mappings, drift, dialogs, JSON errors, redacted download and failure recovery OK',

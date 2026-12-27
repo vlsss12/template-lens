@@ -1299,3 +1299,220 @@ dialog::backdrop {
     font-size: 10px;
   }
 }
+[hidden] {
+  display: none !important;
+}
+.toolstrip,
+.toolActions,
+.inputline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.toolstrip {
+  justify-content: space-between;
+  padding: 16px 4px 0;
+  gap: 12px;
+}
+.toolstrip strong {
+  display: block;
+  font-size: 14px;
+  letter-spacing: -0.2px;
+}
+.toolstrip span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.42;
+  margin-top: 3px;
+}
+.toolstrip .btn {
+  min-height: 36px;
+  font-size: 13px;
+}
+.toolstrip + .details {
+  margin-top: 15px;
+}
+.formMode {
+  margin-top: 17px;
+  display: flex;
+}
+.formMode button {
+  flex: 1;
+}
+.inputline {
+  justify-content: space-between;
+  margin: 13px 0 6px;
+  flex-wrap: wrap;
+}
+.modal .inputline label {
+  margin: 0;
+}
+.inputline button,
+.pickFix {
+  font-size: 13px;
+  font-weight: 580;
+  color: #af3b00;
+}
+.inputline button:hover,
+.pickFix:hover {
+  text-decoration: underline;
+}
+#localActions span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.modal .helpText {
+  font-size: 12.5px;
+  color: #5e646e;
+  margin: 12px 0 0;
+  line-height: 1.5;
+}
+#fixError:not(:empty),
+#proofResult:not(:empty),
+#comparison {
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-line;
+  color: #95391b;
+  background: #fff2e8;
+}
+#comparison,
+#proofResult[data-state='reading'] {
+  color: #353945;
+  background: #f0f1f4;
+  font-weight: 590;
+}
+#proofResult[data-state='signed'],
+#comparison.ready {
+  color: #046144;
+  background: #ddfaef;
+}
+.fixRow {
+  border-top: 1px solid var(--line);
+  padding-block: 17px;
+}
+.fixRow code {
+  font: 600 13px var(--mono);
+  overflow-wrap: anywhere;
+}
+.fixRow p {
+  margin: 6px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.fixRow input {
+  margin-top: 8px;
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  background: #fafafc;
+  border: 1px solid var(--line);
+  padding: 11px;
+  font: 13px var(--mono);
+}
+#proofForm .buttons {
+  margin-top: 14px;
+}
+.modal .primary,
+.primary {
+  background: #d64200;
+}
+.primary:hover {
+  background: #c33d00;
+}
+#jsonForm textarea {
+  height: 126px;
+}
+.modal code {
+  overflow-wrap: anywhere;
+}
+#fixes .buttons .btn:disabled {
+  cursor: not-allowed;
+}
+@media (max-width: 950px) and (min-width: 731px) {
+  .bar nav {
+    gap: 10px;
+  }
+  .bar nav button,
+  .bar nav a {
+    font-size: 12px;
+  }
+  .brand {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .actions .git {
+    display: none;
+  }
+  .actions .dark {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 730px) {
+  .toolstrip {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    padding-inline: 1px;
+  }
+  .toolActions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .toolActions .btn {
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+  #jsonForm textarea {
+    height: 110px;
+  }
+  .modal .buttons {
+    gap: 8px;
+  }
+  .modal .buttons .btn {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .bar nav {
+    gap: 10px;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .bar nav button,
+  .bar nav a {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .formMode button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .bar nav {
+    gap: 6px;
+  }
+  .bar nav button,
+  .bar nav a {
+    font-size: 11px;
+  }
+  .toolActions .btn {
+    padding-inline: 9px;
+  }
+}
+
+@media (max-width: 420px) {
+  .colNames {
+    letter-spacing: 0;
+    font-size: 9px;
+  }
+  .row,
+  .colNames {
+    grid-template-columns: minmax(0, 1fr) 51px 71px 8px;
+  }
+}

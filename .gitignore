@@ -5,3 +5,4 @@ node_modules
 artifacts/
 *.log
 coverage/
+public/assets/primus-worker.js

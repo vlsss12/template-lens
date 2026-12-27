@@ -1,21 +1,28 @@
 {
   "name": "template-lens",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "VLS (vlsss12)",
   "description": "Check public JSON responses against Primus template field mappings.",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "build": "node scripts/check.mjs",
+    "build": "npm run bundle && node scripts/check.mjs",
     "dev": "node scripts/dev.mjs",
     "provenance": "node scripts/provenance.mjs",
-    "test:ui": "node tests/browser.mjs"
+    "test:ui": "node tests/browser.mjs",
+    "bundle": "node bundle.mjs",
+    "predev": "npm run bundle"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
+    "esbuild": "0.25.12",
     "playwright": "1.58.2"
+  },
+  "dependencies": {
+    "@primuslabs/zktls-js-sdk": "0.3.16",
+    "buffer": "6.0.3"
   }
 }

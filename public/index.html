@@ -12,24 +12,28 @@
 <body>
 <header><div class="wrap bar">
 <a class="brand" href="/"><img width="32" height="32" src="/assets/mark.svg" alt="">Template Lens</a>
-<nav aria-label="Main"><a href="#inspector" class="active">Inspector</a><button data-open="guide">How it works</button><button data-open="record">Build record</button></nav>
+<nav aria-label="Main"><a href="#inspector" class="active">Inspector</a><button data-open="proof" id="openProof">Check proof</button><button data-open="guide">How it works</button><button data-open="record">Build record</button></nav>
 <div class="actions"><a class="git" href="https://github.com/vlsss12/template-lens" aria-label="View source on GitHub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.4.5 0 5.9 0 12.5c0 5.3 3.43 9.8 8.21 11.38.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.41-4.04-1.41-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.92 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.78.84 1.24 1.91 1.24 3.22 0 4.6-2.8 5.61-5.48 5.91.43.37.82 1.11.82 2.24v3.27c0 .32.21.7.83.58A12 12 0 0 0 24 12.5C24 5.9 18.6.5 12 .5Z"/></svg></a>
 <a href="https://dev.primuslabs.xyz/" target="_blank" rel="noopener" class="btn dark">Primus Dev Hub <i data-icon="arrow-up-right"></i></a></div>
 </div></header>
 <main id="inspector">
 <section class="hero wrap"><div class="headline"><div class="eyebrow"><span></span> COMMUNITY TOOL FOR PRIMUS</div>
-<h1>Template inspector<span>.</span></h1><p>Catch broken JSON paths before they break your attestations.</p></div>
+<h1>Template inspector<span>.</span></h1><p>Check Primus field mappings and existing zkTLS signatures.</p></div>
 <canvas id="mesh" aria-hidden="true"></canvas></section>
 <div class="wrap desk">
 <section class="toolbar" aria-label="Check setup">
 <div class="pick"><label for="source">Template</label><div class="choose"><i data-icon="layers"></i><select id="source" disabled><option>Loading templates…</option></select><i data-icon="chevron-down"></i></div></div>
 <div class="mode"><span class="label">Response</span><div class="segments" role="group" aria-label="Response mode">
-<button data-mode="live" aria-pressed="true"><i data-icon="activity"></i>Live</button><button data-mode="demo" aria-pressed="false"><i data-icon="flask-conical"></i>Simulate drift</button><button data-mode="local" aria-pressed="false"><i data-icon="braces"></i>Custom JSON</button></div></div>
+<button data-mode="live" aria-pressed="true"><i data-icon="activity"></i>Live</button><button data-mode="demo" aria-pressed="false"><i data-icon="flask-conical"></i>Simulate drift</button><button data-mode="local" aria-pressed="false"><i data-icon="braces"></i>My template</button></div></div>
 <button id="run" class="btn primary" disabled><i data-icon="refresh-cw"></i><span>Run check</span></button>
 </section>
 <div class="where"><span id="sourceMeta"></span><span id="readTime"></span></div>
 <div id="notice" role="status" hidden></div>
 <section class="summary" aria-label="Schema comparison" aria-live="polite"><div id="status"><span class="spinner"></span> Loading mappings…</div><div id="metrics"></div></section>
+<div class="toolstrip" id="reviewTools" hidden>
+<div><strong id="checkTitle"></strong><span id="checkAdvice"></span></div>
+<div class="toolActions"><button class="btn subtle" id="issueDownload"><i data-icon="file-down"></i>Team report</button><button id="repair" class="btn dark">Review fixes <i data-icon="arrow-right"></i></button></div>
+</div>
 <section class="details" aria-label="Inspection results">
 <div class="panel mappings"><div class="panelHead"><h2><i data-icon="list-filter"></i>Field mappings</h2><button id="export" class="btn subtle" disabled><i data-icon="file-down"></i>Export report</button></div>
 <div class="colNames"><span>JSON PATH</span><span>EXPECTED</span><span>STATUS</span><span></span></div>
@@ -45,21 +49,52 @@
 <dialog id="guide" aria-labelledby="guideTitle"><div class="modal"><button class="iconbtn close" aria-label="Close"><i data-icon="x"></i></button><div class="eyebrow">FIELD GUIDE</div><h2 id="guideTitle">How it works</h2>
 <h3>01 &nbsp; Pick a response</h3><p>Live reads an allowlisted public endpoint. The server returns selected fields only and may cache the result for 30 seconds. A saved sample is always dated. Simulate drift changes a saved response locally so you can try a failure without touching production.</p>
 <h3>02 &nbsp; Check the structure</h3><p>Each resolver uses a fixed JSON path and an expected type. A match means both agree. A missing value, a changed type or a possible move needs review. A null value counts as a type change for scalar mappings.</p>
-<h3>03 &nbsp; Review, then repair</h3><p>Click a row to locate its value. A suggested move requires a single unclaimed key with the same name and type in the supplied data. Confirm its meaning in the source before editing a template. The live projection cannot discover arbitrary new keys. Use Custom JSON to compare a full public sample.</p>
-<h3>What this check leaves open</h3><p>A matching schema cannot establish data accuracy, service availability, proof validity or marketplace approval. This site never signs requests, connects a wallet or issues attestations. Exported reports contain field paths and types but omit response values.</p></div></dialog>
+<h3>03 &nbsp; Review, then repair</h3><p>Click a row to locate its value. A suggested move requires a single unclaimed key with the same name and type in the supplied data. Confirm its meaning in the source before editing a template. The live projection cannot discover arbitrary new keys. Use My template to compare a full public sample.</p>
+<h3>04 &nbsp; Check your own template</h3><p>Choose My template. Paste two redacted JSON responses, or compare one Primus mapping against a response. Review fixes tests your chosen paths on the same sample. Download the change plan or share a Markdown team report. Check field names before you share.</p><h3>05 &nbsp; Check an existing attestation</h3><p>Open Check proof to run the Primus signature check locally. Optionally compare the signed request URL, method and resolver paths with a public mapping. For My template, select the local paths-only option. Separately confirm recipient, time, conditions and values in your integration.</p><h3>What this check leaves open</h3><p>A matching schema cannot establish data accuracy, service availability, proof validity or marketplace approval. Check proof runs separately. This site never signs requests, connects a wallet or issues attestations. Exported reports contain field paths and types but omit response values.</p></div></dialog>
 <dialog id="record" aria-labelledby="recordTitle"><div class="modal"><button class="iconbtn close" aria-label="Close"><i data-icon="x"></i></button><div class="eyebrow">ENGINEERING RECORD</div><h2 id="recordTitle">How it was built</h2>
-<p>Template Lens is an independent community tool by VLS. The Primus tools ran during development. The public inspector runs without account credentials.</p>
+<p>Template Lens is an independent community tool by VLS. We built the mappings with Primus tooling. The browser uses the official SDK to check existing signatures without account credentials.</p>
 <h3>01 &nbsp; Public source samples</h3><p>Four VLS projects supply public JSON. We kept only the selected fields and preserved their original array positions. View the <a href="/catalog.json" target="_blank" rel="noopener">sample catalog ↗</a>.</p>
 <h3>02 &nbsp; Primus Web Template Capture</h3><p>We gave the official Skill each field name and a sample value. It ranked possible paths and generated resolver drafts. All 24 selected paths matched the four template definitions we inspected in Dev Hub. The same process produced five paths for this site’s release manifest.</p>
 <div class="linkrow"><a href="/paths.json" target="_blank" rel="noopener">Resolver paths ↗</a><a href="/release-mapping.json" target="_blank" rel="noopener">Release mapping ↗</a><a href="https://github.com/primus-labs/skills/tree/a954af9b7975f85cf420c627202b07cd533029ca/web-template-capture" target="_blank" rel="noopener">Skill source ↗</a><a href="https://github.com/vlsss12/template-lens/blob/main/scripts/provenance.mjs" target="_blank" rel="noopener">Reproduce paths ↗</a></div>
 <h3>03 &nbsp; Primus Dev Hub MCP</h3><p id="mcpNote">The official MCP server connected and listed three tools. The private draft request returned an error, so we could not confirm a saved template or read it back.</p>
 <p>Dev Hub’s web editor loaded the five public fields from the deployed manifest. You can inspect the mapping below. We did not run a proof or submit a template to the marketplace.</p>
+<h3>04 &nbsp; Official Primus JS SDK</h3><p>Check proof calls <code>PrimusZKTLS.verifyAttestation</code> in a temporary browser worker. The signed input stays on the device. The inspector separately checks field paths and types. <a href="https://github.com/primus-labs/zktls-js-sdk" target="_blank" rel="noopener">SDK source ↗</a></p>
 <div class="linkrow"><a href="https://github.com/primus-labs/mcps" target="_blank" rel="noopener">MCP guide ↗</a><a href="/manifest.json" target="_blank" rel="noopener">Release manifest ↗</a><a href="https://github.com/vlsss12/template-lens" target="_blank" rel="noopener">Source code ↗</a></div>
 </div></dialog>
-<dialog id="local" aria-labelledby="localTitle"><form class="modal" id="jsonForm"><button class="iconbtn close" aria-label="Close" type="button"><i data-icon="x"></i></button><div class="eyebrow">LOCAL WORKSPACE</div><h2 id="localTitle">Compare custom JSON</h2>
-<p>Use redacted examples only. Your JSON stays in this tab. Keep keys, tokens and personal details out of the sample.</p>
-<label for="baseline">Expected response</label><textarea spellcheck="false" id="baseline" maxlength="65000" required></textarea>
-<label for="incoming">New response</label><textarea id="incoming" maxlength="65000" required spellcheck="false"></textarea>
+<dialog id="local" aria-labelledby="localTitle"><form class="modal" id="jsonForm"><button class="iconbtn close" aria-label="Close" type="button"><i data-icon="x"></i></button><div class="eyebrow">LOCAL WORKSPACE</div><h2 id="localTitle">Check your template</h2>
+<p>Use redacted examples only. Files stay in this tab. Remove keys, tokens and personal details first.</p>
+<div class="segments formMode" role="group" aria-label="Expected input">
+<button id="pairMode" type="button" aria-pressed="true">Two responses</button>
+<button id="mappingMode" type="button" aria-pressed="false">Primus mapping</button></div>
+<p class="helpText" id="formatHelp"></p>
+<div class="inputline"><label id="firstLabel" for="baseline">Expected response</label><button type="button" data-file="baseline">Open JSON file</button></div>
+<textarea spellcheck="false" autocomplete="off" id="baseline" placeholder="Paste expected JSON or open a file" required></textarea>
+<div class="inputline"><label for="incoming">New response</label><button type="button" data-file="incoming">Open JSON file</button></div>
+<textarea id="incoming" autocomplete="off" placeholder="Paste the response to test" required spellcheck="false"></textarea>
+<input type="file" id="filePicker" accept="application/json,.json" hidden>
+<div class="inputline" id="localActions"><button type="button" id="clearInputs">Clear inputs</button><span>65,000 characters per input</span></div>
 <p id="issue" role="alert"></p><div class="buttons"><button class="btn subtle" type="button" id="reset">Load example</button><button class="btn primary" type="submit">Compare JSON <i data-icon="arrow-right"></i></button></div></form></dialog>
+<dialog id="fixes" aria-labelledby="fixTitle"><div class="modal">
+<button class="iconbtn close" aria-label="Close"><i data-icon="x"></i></button>
+<div class="eyebrow">LOCAL PREVIEW</div><h2 id="fixTitle">Review fixes</h2>
+<p id="fixScope"></p><p>Choose a suggested path or enter one from the response. Confirm that it refers to the same record. Changes stay in this preview.</p>
+<div id="comparison" aria-live="polite"></div>
+<div id="fixList"></div><p id="fixError" role="alert"></p>
+<div class="buttons"><button id="resetFixes" class="btn subtle">Reset</button><button class="btn primary" id="planDownload" disabled>Download plan <i data-icon="file-down"></i></button></div>
+<p class="helpText">The plan contains paths, types and outstanding issues. It never updates Dev Hub or includes response values.</p>
+</div></dialog>
+<dialog id="proof" aria-labelledby="proofTitle"><form class="modal" id="proofForm">
+<button class="iconbtn close" type="button" aria-label="Close"><i data-icon="x"></i></button>
+<div class="eyebrow">PRIMUS zkTLS</div><h2 id="proofTitle">Check a proof</h2>
+<p>Check an existing attestation locally with <strong>Primus JS SDK v0.3.16</strong>. Use a public, unmodified attestation only. Never enter credentials.</p>
+<label for="expectedSource">Expected source and field paths</label>
+<div class="choose"><i data-icon="layers"></i><select id="expectedSource"><option value="">Signature only</option></select><i data-icon="chevron-down"></i></div>
+<div class="inputline"><label for="proofInput">Attestation JSON</label><button type="button" id="proofBrowse">Open JSON file</button></div>
+<input type="file" id="proofFile" hidden accept="application/json,.json">
+<textarea id="proofInput" required spellcheck="false" autocomplete="off" placeholder="Paste one Primus attestation with a single signature"></textarea>
+<div id="proofResult" role="status" aria-live="polite"></div>
+<div class="buttons"><button class="btn subtle" type="button" id="proofClear">Clear</button><button class="btn primary" id="proofSubmit" type="submit"><i data-icon="shield"></i>Check signature</button></div>
+<p class="helpText">A matching signature alone cannot establish freshness, ownership or eligibility. Closing this window clears the input. No proof is requested.</p>
+</form></dialog>
 <div id="toast" role="status"></div>
 </body></html>

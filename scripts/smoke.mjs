@@ -11,6 +11,9 @@ const get = async (path) => {
 const paths = [
   'index.html',
   'app.js',
+  'workspace.js',
+  'proof.js',
+  'assets/primus-worker.js',
   'site.css',
   'engine.js',
   'mesh.js',
