@@ -1,5 +1,6 @@
 import { addSources, useComparison } from './proof.js'
 import { releaseTemplate } from './devhub.js'
+import { mountManifestView } from './manifest-view.js'
 import { inspectPair, actionFor, repairPlan, issueMarkdown, parseInput } from './workspace.js'
 import { compare, sourceNote, simulate } from './engine.js'
 import { draw } from './mesh.js'
@@ -70,6 +71,7 @@ async function copy(text) {
     flash('Clipboard unavailable. Select the text and copy it manually.')
   }
 }
+mountManifestView({ copy })
 function open(id) {
   const d = $('#' + id)
   if (!d.open) d.showModal()

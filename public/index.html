@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Template Lens · Primus template inspector</title>
-<meta name="description" content="Inspect JSON responses against Primus template fields. Simulate drift, check types and export a repair report. An independent developer tool by VLS.">
+<meta name="description" content="Inspect the live public Template Lens release manifest, check Primus template mappings and existing zkTLS signatures. No wallet or account required. An independent developer tool by VLS.">
 <meta name="theme-color" content="#f7f8f9">
 <link rel="icon" href="/assets/mark.svg"><link rel="stylesheet" href="/site.css">
 <link rel="preload" as="font" href="/assets/geist.woff2" type="font/woff2" crossorigin>
@@ -18,9 +18,16 @@
 </div></header>
 <main id="inspector">
 <section class="hero wrap"><div class="headline"><div class="eyebrow"><span></span> COMMUNITY TOOL FOR PRIMUS</div>
-<h1>Template inspector<span>.</span></h1><p>Check Primus field mappings and existing zkTLS signatures.</p></div>
+<h1>Template inspector<span>.</span></h1><p>Live release data, field mappings and existing zkTLS signature checks.</p></div>
 <canvas id="mesh" aria-hidden="true"></canvas></section>
 <div class="wrap desk">
+<section class="releasePanel" aria-labelledby="releaseHeading">
+<div class="releaseTop"><div><div class="eyebrow releaseEyebrow"><span></span> PUBLIC RELEASE · LIVE READ</div><h2 id="releaseHeading">Template Lens Release Manifest</h2><p>Read the published JSON and compare five required field paths and string types.</p></div><button class="btn subtle" type="button" id="releaseRefresh"><i data-icon="refresh-cw"></i>Recheck manifest</button></div>
+<div class="releaseStatus" aria-live="polite"><strong id="releaseCheckStatus" data-state="loading">Reading current manifest…</strong><span id="releaseChecked">No current result yet</span></div>
+<dl id="releaseFields" class="releaseFields" aria-label="Manifest fields"></dl>
+<div class="releaseReference"><div><span class="label">Public Primus template reference</span><code id="releasePublicId"></code><span class="releaseNote">Owner-reported editor test · 27 Dec 2026</span></div><button class="btn subtle" type="button" id="releaseCopyId"><i data-icon="copy"></i>Copy ID</button></div>
+<div class="releaseBottom"><p><i data-icon="shield"></i><span><strong>Public data check, not an attestation.</strong> No wallet, login, proof creation or points. A template ID does not prove validity or marketplace approval.</span></p><div class="releaseLinks"><a href="/manifest.json" target="_blank" rel="noopener">Raw JSON <i data-icon="arrow-up-right"></i></a><a href="/release-mapping.json" target="_blank" rel="noopener">Mapping <i data-icon="arrow-up-right"></i></a><button type="button" data-open="proof">Check existing proof <i data-icon="arrow-right"></i></button></div></div>
+</section>
 <section class="toolbar" aria-label="Check setup">
 <div class="pick"><label for="source">Template</label><div class="choose"><i data-icon="layers"></i><select id="source" disabled><option>Loading templates…</option></select><i data-icon="chevron-down"></i></div></div>
 <div class="mode"><span class="label">Response</span><div class="segments" role="group" aria-label="Response mode">

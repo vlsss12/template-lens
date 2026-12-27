@@ -10,10 +10,11 @@ A template expects a value at a particular JSON path. An API update can move tha
 
 ## Try it in one minute
 
-1. Select **Simulate drift**. The inspector changes a saved sample in memory. Select the purple row to see a possible replacement path.
-2. Select **Live** to inspect the current public response for one of the four mappings below. A failed read offers a dated sample instead of inferring a result.
-3. Choose **My template** to compare two objects locally. Try changing a numeric value from `42` to `"42"`. The path stays the same and the status becomes **Changed**.
-4. **Export report** includes paths, expected and observed types, possible moves, mode and timestamps. Values are omitted. Review field names before sharing. The separate **Copy** control copies the displayed JSON including values.
+1. The **Public Release Manifest** card reads this site’s current JSON and checks its five required string fields, showing the observed values and read time. It is a real structural check, not a proof. No wallet or login is required; use the public template reference or download the mapping.
+2. Select **Simulate drift**. The inspector changes a saved sample in memory. Select the purple row to see a possible replacement path.
+3. Select **Live** to inspect the current public response for one of the four mappings below. A failed read offers a dated sample instead of inferring a result.
+4. Choose **My template** to compare two objects locally. Try changing a numeric value from `42` to `"42"`. The path stays the same and the status becomes **Changed**.
+5. **Export report** includes paths, expected and observed types, possible moves, mode and timestamps. Values are omitted. Review field names before sharing. The separate **Copy** control copies the displayed JSON including values.
 
 ## A Primus workflow in one browser tab
 

@@ -1522,3 +1522,36 @@ dialog::backdrop {
 #proofTemplateReference {
   overflow-wrap: anywhere;
 }
+
+/* Public manifest: observed data, separate from the optional local proof checker. */
+.releasePanel { background:#fff; border:1px solid var(--line); border-radius:15px; box-shadow:var(--shadow); padding:22px; margin:0 0 20px; }
+.releaseTop { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.releaseTop h2 { margin:5px 0 3px; font-size:23px; letter-spacing:-.7px; font-weight:720; }
+.releaseTop p { color:var(--muted); margin:4px 0 0; line-height:1.5; }
+.releaseEyebrow { color:var(--good); }
+.releaseStatus { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin:18px 0 12px; }
+.releaseStatus strong { border:1px solid var(--line); background:var(--soft); border-radius:999px; padding:6px 10px; font-size:12px; }
+.releaseStatus strong[data-state=matched] { color:var(--good); border-color:#c4e5d7; background:#effaf4; }
+.releaseStatus strong[data-state=review], .releaseStatus strong[data-state=unavailable] { color:var(--warn); background:#fff7ed; border-color:#f2d7bc; }
+.releaseStatus span, .releaseNote { font-size:12px; color:var(--muted); }
+.releaseFields { margin:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border:1px solid var(--line); border-radius:10px; background:var(--soft); overflow:hidden; }
+.releaseFields div { min-width:0; padding:13px 11px; border-right:1px solid var(--line); }
+.releaseFields div:last-child { border-right:0; }
+.releaseFields dt { color:var(--muted); font:11px var(--mono); margin-bottom:7px; }
+.releaseFields dd { font-size:14px; font-weight:680; margin:0; overflow-wrap:anywhere; }
+.releaseFields dd[data-state=missing], .releaseFields dd[data-state=invalid] { color:var(--warn); font-size:12px; }
+.releaseUnavailable { grid-column:1/-1; color:var(--muted); margin:0; padding:16px; }
+.releaseReference { display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding:14px 0; }
+.releaseReference div { min-width:0; display:grid; gap:4px; }
+.releaseReference code { font:12px var(--mono); overflow-wrap:anywhere; }
+.releaseReference .label { margin:0; }
+.releaseBottom { display:flex; justify-content:space-between; align-items:center; gap:15px; padding-top:13px; }
+.releaseBottom p { display:flex; align-items:flex-start; gap:8px; color:var(--muted); font-size:12px; line-height:1.5; margin:0; max-width:650px; }
+.releaseBottom strong { color:var(--ink); }
+.releaseBottom p .ico { color:var(--good); }
+.releaseLinks { display:flex; flex-wrap:wrap; gap:9px 15px; align-items:center; flex:none; font-size:12px; font-weight:650; }
+.releaseLinks a, .releaseLinks button { display:inline-flex; gap:4px; align-items:center; }
+.releaseLinks .ico { width:13px; height:13px; }
+@media(max-width:900px) { .releaseBottom { align-items:flex-start; flex-direction:column; } }
+@media(max-width:730px) { .releasePanel { padding:15px; margin-bottom:14px; } .releaseTop { align-items:flex-start; flex-direction:column; gap:10px; } .releaseTop h2 { font-size:20px; } .releaseFields { grid-template-columns:repeat(2,minmax(0,1fr)); } .releaseFields div { border-bottom:1px solid var(--line); } .releaseFields div:nth-child(even) { border-right:0; } .releaseFields div:last-child { grid-column:1/-1; border-bottom:0; } .releaseReference { align-items:flex-start; } .releaseReference .btn { padding-inline:10px; min-height:35px; font-size:12px; } .releaseReference code { font-size:11px; } .releaseLinks { flex:none; font-size:12px; } }
+@media(max-width:365px) { .releasePanel { padding:12px; } .releaseReference { flex-direction:column; } .releaseLinks { gap:8px 12px; } }
