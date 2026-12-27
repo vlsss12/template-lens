@@ -3,6 +3,7 @@ import { readFileSync, statSync, readdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { compare } from '../public/engine.js'
 import { project } from '../api/sample.js'
+import { releaseTemplate } from '../public/devhub.js'
 
 for (const dir of ['public', 'api', 'scripts', 'tests']) {
   for (const file of readdirSync(dir).filter((x) => /\.m?js$/.test(x)))
@@ -29,6 +30,10 @@ const base = new URL(mapping.dataPageTemplate.baseUrl)
 const [{ requestTemplate: req, responseTemplate: fields }] = mapping.dataSourceTemplate
 assert.equal(req.host, base.host)
 assert.equal(req.method, 'GET')
+assert.equal(releaseTemplate.method, req.method)
+assert.match(releaseTemplate.id, /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/)
+assert.equal(releaseTemplate.url, new URL('manifest.json', base).href)
+assert.deepEqual(releaseTemplate.paths, fields.map((f) => f.resolver.expression))
 assert(new RegExp(req.targetUrlExpression).test(new URL('manifest.json', base).href))
 assert.deepEqual(
   fields.map((f) => f.resolver.expression),

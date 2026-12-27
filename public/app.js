@@ -1,9 +1,11 @@
 import { addSources, useComparison } from './proof.js'
+import { releaseTemplate } from './devhub.js'
 import { inspectPair, actionFor, repairPlan, issueMarkdown, parseInput } from './workspace.js'
 import { compare, sourceNote, simulate } from './engine.js'
 import { draw } from './mesh.js'
 const $ = (q) => document.querySelector(q)
 const all = (q) => document.querySelectorAll(q)
+$('#devhubTemplateId').textContent = releaseTemplate.id
 const node = (tag, cls = '', text = '') => {
   const n = document.createElement(tag)
   n.className = cls

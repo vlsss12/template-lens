@@ -57,7 +57,9 @@
 <h3>02 &nbsp; Primus Web Template Capture</h3><p>We gave the official Skill each field name and a sample value. It ranked possible paths and generated resolver drafts. All 24 selected paths matched the four template definitions we inspected in Dev Hub. The same process produced five paths for this site’s release manifest.</p>
 <div class="linkrow"><a href="/paths.json" target="_blank" rel="noopener">Resolver paths ↗</a><a href="/release-mapping.json" target="_blank" rel="noopener">Release mapping ↗</a><a href="https://github.com/primus-labs/skills/tree/a954af9b7975f85cf420c627202b07cd533029ca/web-template-capture" target="_blank" rel="noopener">Skill source ↗</a><a href="https://github.com/vlsss12/template-lens/blob/main/scripts/provenance.mjs" target="_blank" rel="noopener">Reproduce paths ↗</a></div>
 <h3>03 &nbsp; Primus Dev Hub MCP</h3><p id="mcpNote">The official MCP server connected and listed three tools. The private draft request returned an error, so we could not confirm a saved template or read it back.</p>
-<p>Dev Hub’s web editor loaded the five public fields from the deployed manifest. You can inspect the mapping below. We did not run a proof or submit a template to the marketplace.</p>
+<p>Dev Hub’s web editor loaded the five public fields from the deployed manifest. On 27 Dec 2026 the project owner reported a successful editor test and provided the template ID:</p>
+<p><code id="devhubTemplateId" style="overflow-wrap:anywhere"></code></p>
+<p>The identifier refers to the Template Lens Release Manifest. This is an owner-reported editor test, not an independent MCP readback, generated attestation, or marketplace submission. Signature checking remains read-only.</p>
 <h3>04 &nbsp; Official Primus JS SDK</h3><p>Check proof calls <code>PrimusZKTLS.verifyAttestation</code> in a temporary browser worker. The signed input stays on the device. The inspector separately checks field paths and types. <a href="https://github.com/primus-labs/zktls-js-sdk" target="_blank" rel="noopener">SDK source ↗</a></p>
 <div class="linkrow"><a href="https://github.com/primus-labs/mcps" target="_blank" rel="noopener">MCP guide ↗</a><a href="/manifest.json" target="_blank" rel="noopener">Release manifest ↗</a><a href="https://github.com/vlsss12/template-lens" target="_blank" rel="noopener">Source code ↗</a></div>
 </div></dialog>
@@ -92,6 +94,7 @@
 <div class="inputline"><label for="proofInput">Attestation JSON</label><button type="button" id="proofBrowse">Open JSON file</button></div>
 <input type="file" id="proofFile" hidden accept="application/json,.json">
 <textarea id="proofInput" required spellcheck="false" autocomplete="off" placeholder="Paste one Primus attestation with a single signature"></textarea>
+<p id="proofTemplateReference" class="helpText" hidden style="overflow-wrap:anywhere"></p>
 <div id="proofResult" role="status" aria-live="polite"></div>
 <div class="buttons"><button class="btn subtle" type="button" id="proofClear">Clear</button><button class="btn primary" id="proofSubmit" type="submit"><i data-icon="shield"></i>Check signature</button></div>
 <p class="helpText">A matching signature alone cannot establish freshness, ownership or eligibility. Closing this window clears the input. No proof is requested.</p>

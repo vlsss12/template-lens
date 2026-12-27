@@ -1,3 +1,5 @@
+import { releaseTemplate } from './devhub.js'
+
 const get = (id) => document.getElementById(id)
 const input = get('proofInput'),
   file = get('proofFile'),
@@ -13,9 +15,9 @@ export function addSources(catalog) {
     ...catalog,
     {
       id: 'release',
-      name: 'Template Lens Release Manifest',
-      url: 'https://template-lens.vercel.app/manifest.json',
-      fields: ['product', 'version', 'format', 'mode', 'author'].map((k) => ({ path: '$.' + k })),
+      name: releaseTemplate.name,
+      url: releaseTemplate.url,
+      fields: releaseTemplate.paths.map((path) => ({ path })),
     },
   ]) {
     sources.set(c.id, { url: c.url, paths: c.fields.map((f) => f.path) })
@@ -39,9 +41,18 @@ function stop() {
   output.textContent = ''
   output.removeAttribute('data-state')
 }
+function showTemplateReference() {
+  const note = get('proofTemplateReference')
+  note.hidden = source.value !== 'release'
+  note.textContent = note.hidden
+    ? ''
+    : 'Dev Hub template ID: ' + releaseTemplate.id +
+      '. Reference only; a signature, endpoint and path match does not establish template ID binding.'
+}
 function reset() {
   stop()
   input.value = file.value = source.value = ''
+  showTemplateReference()
 }
 function show(status, text) {
   output.dataset.state = status
@@ -79,7 +90,11 @@ function done(result) {
 }
 get('proof').addEventListener('close', reset)
 get('proofClear').onclick = reset
-input.oninput = source.onchange = stop
+input.oninput = stop
+source.onchange = () => {
+  stop()
+  showTemplateReference()
+}
 get('proofBrowse').onclick = () => {
   file.value = ''
   file.click()

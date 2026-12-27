@@ -50,8 +50,9 @@ We compared the 24 paths displayed in the four Dev Hub definitions with the reso
 [The reproduction script](scripts/provenance.mjs) supplies saved public excerpts in the Skill's session format. It uses field names and known sample values to rank candidates, selects the expected path and checks the emitted resolver. This is a reproducibility check with known answers. The script also builds a five-field mapping for the [deployed release manifest](https://template-lens.vercel.app/manifest.json).
 
 - [Resolver paths](public/paths.json) and [release mapping](public/release-mapping.json) contain public configuration.
-- The [Dev Hub MCP server](https://github.com/primus-labs/mcps) connected and advertised three tools. The private draft request returned a URI error. No saved draft or MCP readback was confirmed. The web editor displayed all five fields from the deployed manifest.
-- There was no proof request or marketplace submission for this release. Neither a generated mapping nor a stored test status demonstrates successful verification.
+- The [Dev Hub MCP server](https://github.com/primus-labs/mcps) connected and advertised three tools. The original private draft request returned a URI error, and no successful MCP readback was confirmed. The web editor displayed all five fields from the deployed manifest.
+- On 27 Dec 2026, the project owner reported a successful manual Dev Hub editor test and supplied the **Template Lens Release Manifest** identifier `00f96562-e936-461e-9c2f-443bd35e4941`. This public reference is collected in [devhub.js](public/devhub.js). The original five-field manifest and mapping are unchanged. The proof checker can select the release source, but it does not bind the ID cryptographically.
+- No signed proof request or marketplace submission is claimed. Editor test success alone does not establish a valid attestation. If adding live proof generation later, use the official [Primus SDK production guide](https://docs.primuslabs.xyz/enterprise/zk-tls-sdk/production/), register the project in Dev Hub, and keep the App Secret solely in an authenticated backend. No App Secret or wallet key belongs in public client code.
 
 ## Interpretation and limits
 

@@ -112,6 +112,12 @@ try {
     await page.click('#openProof')
     assert.equal(await page.locator('#expectedSource option[value=local]').count(), 1)
     await page.selectOption('#expectedSource', 'release')
+    assert(await page.locator('#proofTemplateReference').isVisible())
+    assert.match(await page.locator('#proofTemplateReference').innerText(), /00f96562-e936-461e-9c2f-443bd35e4941/)
+    assert.match(await page.locator('#proofTemplateReference').innerText(), /does not establish template ID binding/)
+    await page.selectOption('#expectedSource', 'local')
+    assert(await page.locator('#proofTemplateReference').isHidden())
+    await page.selectOption('#expectedSource', 'release')
     await page.fill('#proofInput', '{}')
     await page.click('#proofSubmit')
     await page.waitForFunction(
